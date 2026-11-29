@@ -14,7 +14,9 @@
 }
 
 .auth-brand-content {
+  width: 100%;
   max-width: 470px;
+  min-width: 0;
 }
 
 .auth-company {
@@ -131,5 +133,105 @@
 
   .auth-header {
     margin-top: 30px;
+  }
+}
+
+/* Vídeo centrado dentro del panel naranja */
+
+.auth-brand-video {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 30px 0;
+}
+
+.auth-brand-video .video-container {
+  width: 70%;
+  max-width: 330px;
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 768px) {
+  .auth-brand-video {
+    margin: 20px 0;
+  }
+
+  .auth-brand-video .video-container {
+    width: 80%;
+  }
+}
+
+/* Mantener el vídeo dentro del panel naranja */
+
+.auth-brand-panel {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.auth-brand-video {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 24px 0;
+}
+
+.auth-brand-video .video-container {
+  width: 100%;
+  max-width: 330px;
+  flex-shrink: 1;
+}
+
+@media (max-width: 768px) {
+  .auth-brand-video .video-container {
+    max-width: 280px;
+  }
+}
+
+/* Ajuste definitivo del vídeo en Login y Registro */
+
+.auth-brand-panel {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.auth-brand-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 470px;
+}
+
+.auth-brand-video {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24px 0;
+  overflow: hidden;
+}
+
+.auth-brand-video .video-container {
+  width: 440px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 1;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 768px) {
+  .auth-brand-panel {
+    padding: 24px;
+  }
+
+  .auth-brand-video .video-container {
+    width: 200px;
+    max-width: 100%;
   }
 }

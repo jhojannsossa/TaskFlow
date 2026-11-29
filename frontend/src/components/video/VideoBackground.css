@@ -1,0 +1,44 @@
+/* Contenedor reutilizable del vídeo */
+
+.video-container {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #181818;
+  box-sizing: border-box;
+}
+
+/* Mostrar el vídeo completo sin recortarlo */
+
+.video-container .video-player {
+  display: block;
+  position: static;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  max-width: 100% !important;
+  max-height: 100% !important;
+
+  object-fit: contain;
+  object-position: center;
+
+  transform: none;
+}
+
+/* Login y Registro */
+
+.video-container--auth {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/* Barra lateral de la aplicación */
+
+.video-container--sidebar {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #333;
+}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import VideoBackground from "../video/VideoBackground.jsx";
 import "./AuthLayout.css";
 
 function AuthLayout({ title, subtitle, children }) {
@@ -15,6 +16,10 @@ function AuthLayout({ title, subtitle, children }) {
             <br />
             Colabora mejor.
           </p>
+
+          <div className="auth-brand-video">
+            <VideoBackground variant="auth" />
+          </div>
 
           <p className="auth-brand-description">
             Gestiona tus tareas, comparte responsabilidades
@@ -33,7 +38,9 @@ function AuthLayout({ title, subtitle, children }) {
             <span className="auth-logo-mark" />
             <strong>TaskFlow</strong>
             <span className="auth-logo-separator">×</span>
-            <span className="auth-logo-company">Factoría F5</span>
+            <span className="auth-logo-company">
+              Factoría F5
+            </span>
           </Link>
 
           <header className="auth-header">
