@@ -1,0 +1,16 @@
+.factoria-logo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px 0;
+  box-sizing: border-box;
+}
+
+.factoria-logo__image {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}

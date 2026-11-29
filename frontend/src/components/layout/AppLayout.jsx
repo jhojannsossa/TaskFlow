@@ -24,6 +24,7 @@ import { logoutUser } from "../../services/authService.js";
 import { getNotifications } from "../../services/notificationService.js";
 
 import "../../pages/Dashboard.css";
+import FactoriaLogo from "../factoria/FactoriaLogo.jsx";
 
 // Opciones de navegación del menú lateral.
 const navigation = [
@@ -165,14 +166,18 @@ function AppLayout() {
           )}
         </nav>
 
+        
         <button
           type="button"
           className="dashboard-logout"
           onClick={handleLogout}
         >
+        
           <LogOut size={19} />
           Cerrar sesión
         </button>
+
+      <FactoriaLogo /> 
       </aside>
 
       <main className="dashboard-main">
