@@ -79,6 +79,7 @@ function Tasks() {
   const [editingId, setEditingId] = useState(null);
 
   const [filter, setFilter] = useState("all");
+  const [dueDateFilter, setDueDateFilter] = useState("");
   const [form, setForm] = useState({ ...initialForm });
 
   // Cargar tareas, listas y permisos del usuario.
@@ -361,12 +362,17 @@ function Tasks() {
     ).length
   };
 
-  // Filtrar tareas por estado.
-  const visibleTasks = tasks.filter(
-    (task) =>
-      filter === "all" ||
-      task.status === filter
-  );
+  // Filtrar tareas por estado y fecha límite.
+const visibleTasks = tasks.filter((task) => {
+  const matchesStatus =
+    filter === "all" || task.status === filter;
+
+  const matchesDueDate =
+    !dueDateFilter ||
+    task.due_date?.slice(0, 10) === dueDateFilter;
+
+  return matchesStatus && matchesDueDate;
+});
 
   // Obtener nombre de la lista.
   function getListName(listId) {
@@ -481,6 +487,26 @@ function Tasks() {
                 Hechas
               </option>
             </select>
+
+            <input
+            type="date"
+            aria-label="Filtrar tareas por fecha límite"
+            value={dueDateFilter}
+            onChange={(event) =>
+                setDueDateFilter(event.target.value)
+            }
+            />
+
+            {dueDateFilter && (
+            <button
+                type="button"
+                onClick={() => setDueDateFilter("")}
+                title="Limpiar filtro de fecha"
+            >
+                <X size={17} />
+                Limpiar fecha
+            </button>
+            )}
 
             <button
               type="button"
