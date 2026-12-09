@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  RefreshCw,
-  ClipboardList
-} from "lucide-react";
+import { Plus, ClipboardList } from "lucide-react";
 
 import {
   getTasks,
@@ -23,28 +16,11 @@ import {
 import { getCurrentUser } from "../../services/authService.js";
 
 import "./Tasks.css";
-
-const initialForm = {
-  title: "",
-  description: "",
-  list_id: "",
-  status: "todo",
-  priority: "medium",
-  due_date: ""
-};
-
-const statusLabels = {
-  todo: "Por hacer",
-  in_progress: "En progreso",
-  done: "Hecha"
-};
-
-const priorityLabels = {
-  low: "Baja",
-  medium: "Media",
-  high: "Alta",
-  urgent: "Urgente"
-};
+import { initialForm } from "./taskConstants.js";
+import TaskSummary from "./components/TaskSummary.jsx";
+import TaskFilters from "./components/TaskFilters.jsx";
+import TaskCard from "./components/TaskCard.jsx";
+import TaskFormModal from "./components/TaskFormModal.jsx";
 
 function getErrorMessage(error) {
   const detail = error.response?.data?.detail;
@@ -415,27 +391,7 @@ const visibleTasks = tasks.filter((task) => {
       </header>
 
       {/* RESUMEN DE TAREAS */}
-      <section className="tasks-summary">
-
-        <article>
-          <ClipboardList size={22} />
-          <span>Por hacer</span>
-          <strong>{counts.todo}</strong>
-        </article>
-
-        <article>
-          <ClipboardList size={22} />
-          <span>En progreso</span>
-          <strong>{counts.in_progress}</strong>
-        </article>
-
-        <article>
-          <ClipboardList size={22} />
-          <span>Hechas</span>
-          <strong>{counts.done}</strong>
-        </article>
-
-      </section>
+      <TaskSummary counts={counts} />
 
       {/* MENSAJES */}
       {error && (
@@ -459,67 +415,14 @@ const visibleTasks = tasks.filter((task) => {
       {/* CONTENIDO */}
       <section className="tasks-content">
 
-        <div className="tasks-toolbar">
-          <h2>Listado de tareas</h2>
-
-          <div className="tasks-toolbar-actions">
-
-            <select
-              aria-label="Filtrar tareas por estado"
-              value={filter}
-              onChange={(event) =>
-                setFilter(event.target.value)
-              }
-            >
-              <option value="all">
-                Todos los estados
-              </option>
-
-              <option value="todo">
-                Por hacer
-              </option>
-
-              <option value="in_progress">
-                En progreso
-              </option>
-
-              <option value="done">
-                Hechas
-              </option>
-            </select>
-
-            <input
-            type="date"
-            aria-label="Filtrar tareas por fecha límite"
-            value={dueDateFilter}
-            onChange={(event) =>
-                setDueDateFilter(event.target.value)
-            }
-            />
-
-            {dueDateFilter && (
-            <button
-                type="button"
-                onClick={() => setDueDateFilter("")}
-                title="Limpiar filtro de fecha"
-            >
-                <X size={17} />
-                Limpiar fecha
-            </button>
-            )}
-
-            <button
-              type="button"
-              onClick={loadData}
-              disabled={loading}
-              className="tasks-refresh"
-            >
-              <RefreshCw size={17} />
-              Actualizar
-            </button>
-
-          </div>
-        </div>
+        <TaskFilters
+          filter={filter}
+          setFilter={setFilter}
+          dueDateFilter={dueDateFilter}
+          setDueDateFilter={setDueDateFilter}
+          loadData={loadData}
+          loading={loading}
+        />
 
         {/* ESTADOS DE CARGA */}
         {loading ? (
@@ -549,107 +452,15 @@ const visibleTasks = tasks.filter((task) => {
 
             {visibleTasks.map((task) => (
 
-              <article
-                className="tasks-card"
+              <TaskCard
                 key={task.id}
-              >
-
-                <div className="tasks-card-top">
-
-                  <span
-                    className={`tasks-status ${task.status}`}
-                  >
-                    {statusLabels[task.status]}
-                  </span>
-
-                  <span
-                    className={`tasks-priority ${task.priority}`}
-                  >
-                    {priorityLabels[task.priority]}
-                  </span>
-
-                </div>
-
-                <h3>{task.title}</h3>
-
-                <p className="tasks-description">
-                  {task.description || "Sin descripción"}
-                </p>
-
-                <div className="tasks-meta">
-
-                  <span>
-                    Lista: {getListName(task.list_id)}
-                  </span>
-
-                  {task.due_date && (
-                    <span>
-                      Fecha límite:{" "}
-                      {task.due_date.slice(0, 10)}
-                    </span>
-                  )}
-
-                </div>
-
-                {/* ACCIONES SEGÚN PERMISOS */}
-                <div className="tasks-card-footer">
-
-                  <select
-                    aria-label={`Estado de ${task.title}`}
-                    value={task.status}
-                    disabled={!canEditList(task.list_id)}
-                    onChange={(event) =>
-                      changeStatus(
-                        task,
-                        event.target.value
-                      )
-                    }
-                  >
-                    <option value="todo">
-                      Por hacer
-                    </option>
-
-                    <option value="in_progress">
-                      En progreso
-                    </option>
-
-                    <option value="done">
-                      Hecha
-                    </option>
-                  </select>
-
-                  {/* Ocultar edición y eliminación al Lector */}
-                  {canEditList(task.list_id) && (
-
-                    <div className="tasks-card-actions">
-
-                      <button
-                        type="button"
-                        title="Editar tarea"
-                        aria-label={`Editar ${task.title}`}
-                        onClick={() => openEdit(task)}
-                      >
-                        <Pencil size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Eliminar tarea"
-                        aria-label={`Eliminar ${task.title}`}
-                        onClick={() =>
-                          handleDelete(task)
-                        }
-                      >
-                        <Trash2 size={17} />
-                      </button>
-
-                    </div>
-
-                  )}
-
-                </div>
-
-              </article>
+                task={task}
+                getListName={getListName}
+                canEditList={canEditList}
+                changeStatus={changeStatus}
+                openEdit={openEdit}
+                handleDelete={handleDelete}
+              />
 
             ))}
 
@@ -661,201 +472,15 @@ const visibleTasks = tasks.filter((task) => {
 
       {/* FORMULARIO MODAL */}
       {showForm && (
-
-        <div className="tasks-modal-backdrop">
-
-          <section
-            className="tasks-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tasks-modal-title"
-          >
-
-            <div className="tasks-modal-heading">
-
-              <h2 id="tasks-modal-title">
-                {editingId !== null
-                  ? "Editar tarea"
-                  : "Nueva tarea"}
-              </h2>
-
-              <button
-                type="button"
-                onClick={closeForm}
-                disabled={saving}
-                aria-label="Cerrar formulario"
-              >
-                <X size={20} />
-              </button>
-
-            </div>
-
-            <form onSubmit={handleSubmit}>
-
-              {/* TÍTULO */}
-              <label htmlFor="task-title">
-                Título
-              </label>
-
-              <input
-                id="task-title"
-                name="title"
-                value={form.title}
-                onChange={handleChange}
-                maxLength={200}
-                required
-                placeholder="Ej. Diseñar página de inicio"
-              />
-
-              {/* DESCRIPCIÓN */}
-              <label htmlFor="task-description">
-                Descripción
-              </label>
-
-              <textarea
-                id="task-description"
-                name="description"
-                value={form.description}
-                onChange={handleChange}
-                rows={3}
-                placeholder="Describe la tarea"
-              />
-
-              {/* LISTA */}
-              <label htmlFor="task-list">
-                Lista
-              </label>
-
-              <select
-                id="task-list"
-                name="list_id"
-                value={form.list_id}
-                onChange={handleChange}
-                disabled={editingId !== null}
-                required
-              >
-
-                <option value="">
-                  Selecciona una lista
-                </option>
-
-                {editableLists.map((list) => (
-
-                  <option
-                    key={list.id}
-                    value={list.id}
-                  >
-                    {list.name}
-                  </option>
-
-                ))}
-
-              </select>
-
-              {/* ESTADO Y PRIORIDAD */}
-              <div className="tasks-form-row">
-
-                <div>
-                  <label htmlFor="task-status">
-                    Estado
-                  </label>
-
-                  <select
-                    id="task-status"
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                  >
-                    <option value="todo">
-                      Por hacer
-                    </option>
-
-                    <option value="in_progress">
-                      En progreso
-                    </option>
-
-                    <option value="done">
-                      Hecha
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="task-priority">
-                    Prioridad
-                  </label>
-
-                  <select
-                    id="task-priority"
-                    name="priority"
-                    value={form.priority}
-                    onChange={handleChange}
-                  >
-                    <option value="low">
-                      Baja
-                    </option>
-
-                    <option value="medium">
-                      Media
-                    </option>
-
-                    <option value="high">
-                      Alta
-                    </option>
-
-                    <option value="urgent">
-                      Urgente
-                    </option>
-                  </select>
-                </div>
-
-              </div>
-
-              {/* FECHA LÍMITE */}
-              <label htmlFor="task-due-date">
-                Fecha límite
-              </label>
-
-              <input
-                id="task-due-date"
-                type="date"
-                name="due_date"
-                value={form.due_date}
-                onChange={handleChange}
-              />
-
-              {/* BOTONES DEL FORMULARIO */}
-              <div className="tasks-form-actions">
-
-                <button
-                  type="button"
-                  className="tasks-cancel-button"
-                  onClick={closeForm}
-                  disabled={saving}
-                >
-                  Cancelar
-                </button>
-
-                <button
-                  type="submit"
-                  className="tasks-primary-button"
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Guardando..."
-                    : editingId !== null
-                      ? "Guardar cambios"
-                      : "Crear tarea"}
-                </button>
-
-              </div>
-
-            </form>
-
-          </section>
-
-        </div>
-
+        <TaskFormModal
+          editingId={editingId}
+          closeForm={closeForm}
+          saving={saving}
+          handleSubmit={handleSubmit}
+          form={form}
+          handleChange={handleChange}
+          editableLists={editableLists}
+        />
       )}
 
     </div>
