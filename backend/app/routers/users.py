@@ -21,10 +21,11 @@ from backend.app.schemas.user import (
     UserProfileResponse,
     UserUpdate,
 )
-from backend.app.services.avatar_service import (
-    save_avatar,
-    delete_avatar_file,
-)
+from io import BytesIO
+from uuid import uuid4
+
+from fastapi.responses import Response
+from PIL import Image, UnidentifiedImageError
 
 
 router = APIRouter(
@@ -155,6 +156,35 @@ def update_my_profile(
 
     return current_user
 
+@router.get("/avatars/{user_id}")
+def get_user_avatar(
+    user_id: int,
+    db: Session = Depends(get_db),
+):
+    """Devuelve la fotografía almacenada en PostgreSQL."""
+
+    user = db.get(User, user_id)
+
+    if (
+        user is None
+        or not user.is_active
+        or user.avatar_data is None
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="Fotografía no encontrada.",
+        )
+
+    return Response(
+        content=user.avatar_data,
+        media_type=user.avatar_content_type
+        or "application/octet-stream",
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
 @router.post(
     "/me/avatar",
     response_model=UserProfileResponse,
@@ -164,30 +194,64 @@ async def upload_my_avatar(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Sube o reemplaza la fotografía del usuario autenticado."""
+    """Guarda la fotografía de perfil en PostgreSQL."""
 
-    old_avatar = current_user.avatar_url
+    max_size = 2 * 1024 * 1024
+    content = await file.read(max_size + 1)
 
-    # Validar y guardar la nueva imagen.
-    filename = await save_avatar(file)
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="La imagen está vacía.",
+        )
 
-    current_user.avatar_url = f"/uploads/avatars/{filename}"
+    if len(content) > max_size:
+        raise HTTPException(
+            status_code=413,
+            detail="La imagen supera los 2 MB.",
+        )
+
+    allowed_formats = {
+        "JPEG": "image/jpeg",
+        "PNG": "image/png",
+        "WEBP": "image/webp",
+    }
+
+    try:
+        with Image.open(BytesIO(content)) as image:
+            image_format = image.format
+            image.verify()
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+        Image.DecompressionBombError,
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="El archivo no es una imagen válida.",
+        )
+
+    if image_format not in allowed_formats:
+        raise HTTPException(
+            status_code=422,
+            detail="Solo se permiten imágenes JPG, PNG y WEBP.",
+        )
+
+    current_user.avatar_data = content
+    current_user.avatar_content_type = allowed_formats[image_format]
+    current_user.avatar_url = (
+        f"/api/users/avatars/{current_user.id}"
+        f"?v={uuid4().hex}"
+    )
 
     try:
         db.commit()
         db.refresh(current_user)
-
     except Exception:
         db.rollback()
-        delete_avatar_file(filename)
         raise
-
-    # Eliminar la imagen anterior después de guardar
-    # correctamente la nueva referencia.
-    if old_avatar:
-        old_filename = old_avatar.rsplit("/", 1)[-1]
-        if old_filename != filename:
-            delete_avatar_file(old_filename)
 
     return current_user
 
@@ -199,22 +263,17 @@ def remove_my_avatar(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Elimina la fotografía del usuario autenticado."""
+    """Elimina la fotografía de PostgreSQL."""
 
-    old_avatar = current_user.avatar_url
-
+    current_user.avatar_data = None
+    current_user.avatar_content_type = None
     current_user.avatar_url = None
 
     try:
         db.commit()
         db.refresh(current_user)
-
     except Exception:
         db.rollback()
         raise
-
-    if old_avatar:
-        old_filename = old_avatar.rsplit("/", 1)[-1]
-        delete_avatar_file(old_filename)
 
     return current_user

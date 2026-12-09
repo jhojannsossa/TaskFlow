@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     Identity,
     Integer,
+    LargeBinary,
     String,
     false,
     func,
@@ -43,6 +44,16 @@ class User(Base):
 
     avatar_url: Mapped[str | None] = mapped_column(
         String(500),
+        nullable=True,
+    )
+
+    avatar_data: Mapped[bytes | None] = mapped_column(
+        LargeBinary,
+        nullable=True,
+    )
+
+    avatar_content_type: Mapped[str | None] = mapped_column(
+        String(50),
         nullable=True,
     )
 
@@ -128,4 +139,3 @@ class User(Base):
         back_populates="user",
         uselist=False,
     )
-
