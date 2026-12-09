@@ -18,14 +18,14 @@ import {
 import {
   getCurrentUser,
   logoutUser
-} from "../services/authService.js";
+} from "../../services/authService.js";
 
 import {
   getTasksByStatus,
   getTasksByList,
   getWeeklyStatistics,
   getRecentActivity
-} from "../services/dashboardService.js";
+} from "../../services/dashboardService.js";
 
 import "./Dashboard.css";
 

@@ -10,11 +10,11 @@ import AppLayout from "./components/layout/AppLayout.jsx";
 
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import Tasks from "./pages/Tasks.jsx";
-import Lists from "./pages/Lists.jsx";
-import Notifications from "./pages/Notifications.jsx";
-import Profile from "./pages/Profile.jsx";
+import Dashboard from "./pages/Dashboard/Dashboard.jsx";
+import Tasks from "./pages/Tasks/Tasks.jsx";
+import Lists from "./pages/Lists/Lists.jsx";
+import Notifications from "./pages/Notifications/Notifications.jsx";
+import Profile from "./pages/Profile/Profile.jsx";
 import TaskDetail from "./pages/TaskDetail.jsx";
 
 function App() {

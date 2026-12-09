@@ -5,7 +5,7 @@ import {
   updateCurrentUser,
   uploadProfileAvatar,
   deleteProfileAvatar,
-} from "../services/authService.js";
+} from "../../services/authService.js";
 
 import "./Profile.css";
 
