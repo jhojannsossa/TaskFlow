@@ -13,14 +13,14 @@ import {
   createTask,
   updateTask,
   deleteTask
-} from "../services/taskService.js";
+} from "../../services/taskService.js";
 
 import {
   getLists,
   getListMembers
-} from "../services/listService.js";
+} from "../../services/listService.js";
 
-import { getCurrentUser } from "../services/authService.js";
+import { getCurrentUser } from "../../services/authService.js";
 
 import "./Tasks.css";
 

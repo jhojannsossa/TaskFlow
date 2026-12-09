@@ -13,7 +13,7 @@ import {
 import {
   getCurrentUser,
   getUserByEmail
-} from "../services/authService.js";
+} from "../../services/authService.js";
 
 import {
   getLists,
@@ -24,7 +24,7 @@ import {
   addListMember,
   updateListMember,
   deleteListMember
-} from "../services/listService.js";
+} from "../../services/listService.js";
 
 import "./Lists.css";
 

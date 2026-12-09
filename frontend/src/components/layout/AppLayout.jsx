@@ -23,7 +23,7 @@ import {
 import { logoutUser } from "../../services/authService.js";
 import { getNotifications } from "../../services/notificationService.js";
 
-import "../../pages/Dashboard.css";
+import "../../pages/Dashboard/Dashboard.css";
 import FactoriaLogo from "../factoria/FactoriaLogo.jsx";
 
 // Opciones de navegación del menú lateral.

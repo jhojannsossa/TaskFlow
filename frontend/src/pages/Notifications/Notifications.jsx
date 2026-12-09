@@ -10,7 +10,7 @@ import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
-} from "../services/notificationService.js";
+} from "../../services/notificationService.js";
 
 import "./Notifications.css";
 
